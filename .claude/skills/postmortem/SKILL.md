@@ -1,0 +1,13 @@
+---
+name: postmortem
+description: Write a blameless postmortem into specs/postmortems/, for a spec that reached done or for a bug that escaped to users. Use when the board says "needs /postmortem", after closing a spec, or after an incident fix.
+argument-hint: "<spec-slug> | incident <short title>"
+---
+
+A postmortem turns what happened into changes that stop it happening again. No blame, no guesses.
+
+1. **Gather evidence.** Spec and its tickets (including `## Comments`), `git log` of the work, the code-review findings and implementer reports from this conversation, test results. For an incident: the reproduction, the fix commit, how it was detected. If evidence is missing, write "unknown", do not fill the gap.
+2. **Write** `specs/postmortems/YYYY-MM-DD-<slug>.md` from `specs/_templates/postmortem.md` (`kind: feature` or `incident`, `spec: none` for incidents with no spec). Every claim points at a commit, file or test.
+3. **Spec gaps.** Each behaviour the code decided without an AC, and each wrong AC, becomes either a spec edit now (Changelog line) or an action.
+4. **Actions.** Each lesson becomes one concrete change with a type: `spec` (template or spec), `standard` (`CODING_STANDARDS.md`), `adr`, `check` (test, lint rule, hook), or `retro` (the agents' environment: suggest running `/retro`). "Be more careful" is not an action.
+5. Leave `status: draft`, show the human the Summary and Actions, and set `final` when they agree. Apply the `spec` and `standard` actions they approve.

@@ -1,0 +1,6 @@
+# Explorer notes and other throwaway agent output
+.scratch/
+
+# Personal Claude Code settings and agent worktrees
+.claude/settings.local.json
+.claude/worktrees/
