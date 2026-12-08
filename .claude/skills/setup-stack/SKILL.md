@@ -12,13 +12,13 @@ Call the Skill tool with `grilling` and `domain-modeling`. One decision at a tim
 | Decision | Settle |
 |---|---|
 | Language and framework | Front end, back end, versions (LTS) |
-| Tests | Unit/integration runner, how a test cites `<slug>/AC-N` in that runner (test name or comment), end-to-end and UI evidence tool (Playwright unless there is a reason) |
+| Tests | Unit/integration runner, how a test cites `<slug>/AC-N` in that runner (test name or comment), end-to-end and UI evidence tool (Playwright unless there is a reason). Defaults to propose: integration tests against a real database in a container (Testcontainers or equivalent) instead of in-memory fakes; tests that need Docker in their own category so the rest runs without it; architecture tests for layering rules (domain does not reference infrastructure, no hard-coded hosts or ports) |
 | Accessibility checks | Automated checker for UI (e.g. axe) and framework lint rules |
 | Code quality | Formatter, linter, type checker, and their commands |
 | Data | Database, migrations, seed and test data |
 | Hosting and deploy | Where it runs, how it ships, environments, rollback |
 | Secrets and config | Where secrets live per environment (never the repo) |
-| Observability | Logs, errors, metrics: the minimum to know it broke |
+| Observability | The minimum to know it broke and find why. Defaults to propose: structured JSON logs to stdout with fixed fields (service, environment, version, trace id); one log line per request (method, route, status, duration, never bodies or headers); secrets and tokens redacted at every level; W3C trace context propagated across services; the trace id in every error response; `/health/live` (process up) and `/health/ready` (can serve; a degraded dependency reports degraded, not down) |
 | Dependencies | Package manager, update policy |
 
 Each decision that is hard to reverse, surprising, and a real trade-off becomes an ADR in `docs/adr/` (the stack itself always does). The rest go as one line in the stack ADR.
@@ -30,10 +30,11 @@ Show the human the diff of each file before writing it.
 1. **`CLAUDE.md` `## Project`**: fill every line with the real commands (`Stack:` included, which turns off the board's "stack not chosen" notice).
 2. **`.github/workflows/ci.yml`**: replace the "Product checks" step with install, build, type check, lint and tests, on the same Linux and Windows matrix unless the stack rules one out. No deploy in CI checks.
 3. **`.claude/settings.json`**: add a `PostToolUse` hook (matcher `Edit|Write`) that runs the formatter on the edited file only, cross-platform (a Node one-liner or the tool's own CLI, never Bash-only syntax). It must exit 0 when the file is not one it formats.
-4. **`.github/dependabot.yml`**: add the stack's ecosystems (`npm`, `nuget`, `pip`...) next to `github-actions`, same weekly schedule.
-5. **`.gitignore`**: the stack's build output and local files.
-6. **`CODING_STANDARDS.md`**: turn mechanical rules into linter config instead; keep only judgment calls here.
-7. **`docs/design/system.md`** (if the product has UI): record the component library choice in the Components section.
+4. **Guard** in `.claude/hooks/sdlc.mjs` (`DENY` list): add the stack's irreversible commands the agent must leave to the human, such as applying migrations to a shared database and deploys (e.g. `dotnet ef database update`, `prisma migrate deploy`, `terraform apply`). Add a case per pattern to `sdlc.test.mjs`.
+5. **`.github/dependabot.yml`**: add the stack's ecosystems (`npm`, `nuget`, `pip`...) next to `github-actions`, same weekly schedule.
+6. **`.gitignore`**: the stack's build output and local files.
+7. **`CODING_STANDARDS.md`**: turn mechanical rules into linter config or architecture tests instead; keep only judgment calls here.
+8. **`docs/design/system.md`** (if the product has UI): record the component library choice in the Components section.
 
 ## 3. Walking skeleton
 

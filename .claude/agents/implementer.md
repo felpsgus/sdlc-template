@@ -24,6 +24,8 @@ The ticket path, the spec path, the integration branch name, and the explorer no
 
 - Only this ticket. A neighbour's bug or a needed refactor outside the ticket goes in the report.
 - Never edit `status:` fields, specs or `docs/adr/`. Never push.
+- Never make a test pass by weakening it: no loosened assertion, skipped or deleted test, or new mock to dodge a failure. If a test seems wrong, report it.
+- Do not touch the modules the spec's Out of Scope lists under "Do not touch". No new dependency the spec does not mention; if one is needed, report it.
 - If the spec does not say how something should behave, pick the least surprising option, write a test for it, and list it as a spec gap.
 
 ## Report

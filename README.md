@@ -9,7 +9,8 @@ A small, cross-platform starting point for spec-driven (SDD) and test-driven (TD
 - **Secure and measurable specs.** Every spec answers non-functional and security questions; `/security-review` runs at review.
 - **Release is a step, not an assumption.** `/pr`, CI green, the human merges, a `CHANGELOG.md` line, then the spec is `released`.
 - **Learn after.** Closing a spec ends in a blameless postmortem whose lessons become concrete changes; open actions stay on the board until handled.
-- **Light guardrails.** Two Node hooks (a board at session start, a lint on every spec edit) and a CI on Linux and Windows that fails a done spec whose ACs have no test citing them. No Bash or Python needed.
+- **Light guardrails.** Three Node hooks: a board at session start, a lint on every spec edit, and a fail-closed guard that keeps pushes to `main`, force pushes and merges with the human. A CI on Linux and Windows fails a done spec whose ACs have no test citing them. No Bash or Python needed.
+- **Verify, don't trust.** The main session reruns the tests after every merge, reviews the test diff for weakened tests, and an incident only closes when it leaves a test or hook behind.
 
 ## Requirements
 

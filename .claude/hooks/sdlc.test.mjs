@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { board, kindOf, lint, lintAll, openActions, untested } from './sdlc.mjs';
+import { blocked, board, kindOf, lint, lintAll, openActions, untested } from './sdlc.mjs';
 
 const spec = (status, acs = '- **AC-1.** works') =>
   `---\ntitle: T\nstatus: ${status}\n---\n## Acceptance Criteria\n${acs}\n## Out of Scope\nAC-9 here does not count\n`;
@@ -75,6 +75,40 @@ test('board gives the next step per status', () => {
   assert.match(out, /2026-01-01-e.md: Add lint rule/);
   assert.doesNotMatch(out, /_templates/);
   assert.deepEqual(lintAll(root), []);
+});
+
+test('guard blocks the human-only actions and lets the rest through', () => {
+  for (const cmd of [
+    'git push origin main',
+    'cd app && git push origin HEAD:main',
+    'git.exe push -u origin master',
+    'git push --force origin feature/x',
+    'git push -f',
+    'git push --force-with-lease origin x',
+    'gh pr merge 12 --squash',
+    'echo "git push origin main"', // accepted false positive
+  ]) assert.ok(blocked(cmd, 'feature/x'), `should block: ${cmd}`);
+
+  for (const cmd of [
+    'git status',
+    'git push -u origin feature/login',
+    'git push origin integration/login',
+    'git merge --no-ff feature/01-form',
+    'gh pr create --draft',
+    'git log --oneline main..HEAD',
+  ]) assert.equal(blocked(cmd, 'feature/x'), null, `should allow: ${cmd}`);
+
+  assert.ok(blocked('git push', 'main'));
+  assert.ok(blocked('git push -u origin', 'master'));
+  assert.equal(blocked('git push', 'feature/x'), null);
+});
+
+test('a final incident postmortem must leave a check behind', () => {
+  const pm = (status, type) =>
+    `---\ntitle: t\nkind: incident\nspec: none\nstatus: ${status}\n---\n## Actions\n| Action | Type | Status |\n|---|---|---|\n| Regression test | ${type} | open |\n`;
+  assert.match(lint('postmortem', pm('final', 'spec'))[0], /type "check"/);
+  assert.deepEqual(lint('postmortem', pm('final', 'check')), []);
+  assert.deepEqual(lint('postmortem', pm('draft', 'spec')), []);
 });
 
 test('board nudges /setup-stack only while the Stack line is empty', () => {

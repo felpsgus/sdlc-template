@@ -3,6 +3,8 @@
 //   node .claude/hooks/sdlc.mjs board       print specs, inbox, open postmortem actions and the next step
 //   node .claude/hooks/sdlc.mjs lint        validate every doc under specs/ and AC test traceability (CI runs this)
 //   node .claude/hooks/sdlc.mjs lint-hook   PostToolUse entry: validate the file just edited
+//   node .claude/hooks/sdlc.mjs guard       PreToolUse entry (Bash|PowerShell): block the human's irreversible actions
+import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -51,21 +53,45 @@ export function lint(kind, text) {
   }
   if (kind === 'spec' && !acIds(text).length) errors.push('spec needs "## Acceptance Criteria" with at least one AC-N');
   if (kind === 'postmortem' && !fm.spec) errors.push('frontmatter: missing "spec" (spec slug, or "none" for incidents)');
+  if (kind === 'postmortem' && fm.kind === 'incident' && fm.status === 'final' && !actionRows(text).some((r) => /\bcheck\b/.test(r[1] ?? ''))) {
+    errors.push('a final incident postmortem needs at least one action of type "check" (a test or hook that stops it coming back)');
+  }
   return errors;
+}
+
+// Commands only the human runs. Matched against the whole shell command, so `cd x && git push origin main` is caught;
+// a quoted mention (`echo "git push origin main"`) is a false positive, which is the safe side for a guard.
+// /setup-stack appends the stack's own (database migrations against shared environments, deploys).
+export const DENY = [
+  { re: /\bgit(\.exe)?\b[^;&|\n]*\bpush\b[^;&|\n]*(\s--force(-with-lease)?\b|\s-f\b)/, why: 'force push rewrites shared history' },
+  { re: /\bgit(\.exe)?\b[^;&|\n]*\bpush\b[^;&|\n]*[\s:/](main|master)\b/, why: 'pushing to main is the human\'s call (open a PR with /pr)' },
+  { re: /\bgh(\.exe)?\s+pr\s+merge\b/, why: 'merging is the human\'s call' },
+];
+
+// Why a shell command is blocked, or null. `branch` is the current git branch, for a bare `git push` on main.
+export function blocked(command, branch = '') {
+  const hit = DENY.find((d) => d.re.test(command));
+  if (hit) return hit.why;
+  // `git push` or `git push origin` (no explicit ref) pushes the current branch.
+  const push = command.match(/\bgit(?:\.exe)?\b[^;&|\n]*\bpush\b([^;&|\n]*)/);
+  const bare = push && push[1].split(/\s+/).filter((a) => a && !a.startsWith('-')).length < 2;
+  if (bare && ['main', 'master'].includes(branch)) return 'a bare `git push` on main pushes to main, which is the human\'s call';
+  return null;
 }
 
 export const acIds = (specText) => [...new Set(section(specText, 'Acceptance Criteria').match(/\bAC-\d+\b/g) ?? [])];
 
-// Open rows of a postmortem's Actions table (status not done/dropped).
-export function openActions(pmText) {
-  return section(pmText, 'Actions')
+// Rows of a postmortem's Actions table as [action, type, status], skipping header, separator and "none".
+const actionRows = (pmText) =>
+  section(pmText, 'Actions')
     .split(/\r?\n/)
     .filter((l) => l.trim().startsWith('|'))
-    .slice(2) // header and separator
+    .slice(2)
     .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()))
-    .filter(([action, , status]) => action && action !== 'none' && !['done', 'dropped'].includes(status))
-    .map(([action]) => action);
-}
+    .filter(([action]) => action && action !== 'none');
+
+export const openActions = (pmText) =>
+  actionRows(pmText).filter(([, , status]) => !['done', 'dropped'].includes(status)).map(([action]) => action);
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'specs', '.scratch', '.claude', 'dist', 'build', 'bin', 'obj', 'out',
   'coverage', 'target', 'vendor', '.angular', '.next', '.venv', 'graphify-out']);
@@ -171,6 +197,25 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const errors = lintAll(root);
     console.log(errors.length ? errors.join('\n') : 'specs: ok');
     process.exitCode = errors.length ? 1 : 0;
+  }
+
+  if (cmd === 'guard') {
+    // Fail closed: if anything here throws, the command is blocked, not allowed.
+    try {
+      const command = JSON.parse(read(0) || '{}').tool_input?.command ?? '';
+      let branch = '';
+      if (/\bpush\b/.test(command)) {
+        try { branch = execSync('git branch --show-current', { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not a repo */ }
+      }
+      const why = blocked(command, branch);
+      if (why) {
+        console.error(`Blocked by .claude/hooks/sdlc.mjs guard: ${why}. Ask the human to run it.`);
+        process.exitCode = 2;
+      }
+    } catch (e) {
+      console.error(`Guard failed, blocking to be safe: ${e.message}`);
+      process.exitCode = 2;
+    }
   }
 
   if (cmd === 'lint-hook') {

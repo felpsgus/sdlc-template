@@ -27,7 +27,8 @@ Bugs, refactors and trivial changes skip the spec: see "When to skip the spec" i
 - Only the main session changes `status:` fields. Subagents report; you update.
 - Every AC has a test that cites `<slug>/AC-N`; the lint (and CI) fails a done spec otherwise. Behaviour no AC covers is a spec gap: raise it, do not decide it silently.
 - Never merge to `main` or deploy on your own. `done` is not "released".
-- "Not run" is not "passing". Report the real command and result.
+- "Not run" is not "passing". Report the real command and result. A subagent's report is a claim: rerun the tests yourself before closing a ticket.
+- Commit the spec, tickets and status changes on the integration branch before launching implementers: their worktrees only see what is committed.
 
 ## Subagents
 

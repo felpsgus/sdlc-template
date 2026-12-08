@@ -84,11 +84,11 @@ New requests and bug reports land in `specs/inbox/NN-<slug>.md` (template `specs
 
 The skill does not know about statuses, so around it:
 
-1. Refuse to start unless the spec is `approved`. Set it to `in-progress`.
+1. Refuse to start unless the spec is `approved`. Create the integration branch, set the spec `in-progress`, and **commit the spec, its design.md and its tickets there**. Implementers start in fresh worktrees from that branch: anything not committed does not exist for them. Commit each later status change too, before launching the next implementer. Explorer notes live in `.scratch/` (not versioned), so pass their absolute path.
 2. Exploration subagent = `explorer`. Implementer subagent = `implementer` (it runs in its own worktree). Merger subagent = `merger`. Pass each one paths (spec, ticket, explorer notes), not copies of their content.
-3. Set a ticket `in-progress` when its implementer starts, `done` when the merger reports green. Copy the implementer's spec gaps under the ticket's `## Comments`.
+3. Set a ticket `in-progress` when its implementer starts. After each merge, **run the test suite yourself** on the integration branch: a subagent's report is a claim, the command's output is the evidence. Set the ticket `done` only on your own green run. Copy the implementer's spec gaps under the ticket's `## Comments`.
 4. Spec with UI: run `/ui-evidence` once its UI tickets are merged. Mismatches join the review findings.
-5. Review the integration branch with `/code-review` (bugs, standards, spec), `/security-review` (vulnerabilities in the diff) and `/ponytail-review` (what to delete). Fix the findings in one `implementer` run.
+5. Review the integration branch with `/code-review` (bugs, standards, spec), `/security-review` (vulnerabilities in the diff) and `/ponytail-review` (what to delete). Read the diff of the tests yourself too: a loosened assertion, a skipped test, a new mock or a dependency the spec never mentioned blocks the review ("accepted but wrong": green for the wrong reason). Fix the findings in one `implementer` run.
 6. Run `node .claude/hooks/sdlc.mjs lint`: it fails while any AC lacks a test citing `<slug>/AC-N`. Then set the spec `done` and run `/postmortem`.
 
 ## Release
@@ -110,10 +110,15 @@ Deployment, environments and rollback depend on the stack: record them in an ADR
 
 ## When to skip the spec
 
-- **Bug:** `/diagnosing-bugs` → failing regression test → minimal fix. If it reached users, write an incident postmortem. If it shows an AC was wrong, fix the spec.
+- **Bug:** `/diagnosing-bugs` until the root cause is confirmed with evidence (no fix on a hypothesis) → a regression test that **fails before** the fix (if it passes, it reproduces nothing) → minimal fix at the root, not the symptom → look for the same defect elsewhere and give each one a destination (fixed now, or a ticket). If it reached users, write an incident postmortem; it can only become `final` with at least one `check` action (a test or hook that stops it coming back). If it shows an AC was wrong, fix the spec.
 - **Refactor with no behaviour change:** existing tests are the contract. Use `/improve-codebase-architecture` for big ones.
 - **Trivial change** (copy, config, dependency bump): just do it, with CI green.
 - **Too big for one spec:** `/wayfinder` first, then `/to-spec` per destination.
+
+## Guardrails
+
+- `PreToolUse` guard (`sdlc.mjs guard`, on both the Bash and PowerShell tools): blocks pushing to `main`, force pushes and `gh pr merge`. It fails closed: if the guard itself breaks, the command is blocked. `/setup-stack` adds the stack's irreversible commands (migrations against shared databases, deploys). It only stops the agent; the human's own terminal is unaffected.
+- `PostToolUse` lint on every spec edit; CI runs the full lint and AC traceability.
 
 ## Tests and ACs
 
