@@ -1,0 +1,30 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Template tooling tests
+        run: node --test .claude/hooks/sdlc.test.mjs
+
+      - name: Specs (statuses, ACs, AC test traceability for done/released specs)
+        run: node .claude/hooks/sdlc.mjs lint
+
+      # Product checks: replace with the commands from the "## Project" section of CLAUDE.md
+      # once the stack is chosen (install, build, type check, lint, tests). Keep deploys out of CI checks.
+      - name: Product checks
+        shell: bash
+        run: echo "No product checks yet. Add them when the stack is chosen."

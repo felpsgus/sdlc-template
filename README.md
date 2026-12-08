@@ -6,19 +6,21 @@ A small, cross-platform starting point for spec-driven (SDD) and test-driven (TD
 - **One agent per job.** `product`, `architect` and `design` review a draft spec in parallel before approval; `explorer`, `implementer` (in its own git worktree, test first) and `merger` build it. The main session orchestrates and talks to the human.
 - **Design that holds together.** One design system per project (built with `frontend-design`), a `design.md` per feature with every screen state, `/prototype` for visual doubts and `/ui-evidence` to capture each state as proof.
 - **Lean code.** [ponytail](https://github.com/DietrichGebert/ponytail) is enabled; `/ponytail-review` runs next to `/code-review`.
-- **Learn after.** Closing a spec ends in a blameless postmortem whose lessons become concrete changes.
-- **Light guardrails.** Two Node hooks: a board of spec statuses at session start, and a lint that rejects invalid statuses or a spec without ACs. No Bash or Python needed, so it runs on Windows, macOS and Linux.
+- **Secure and measurable specs.** Every spec answers non-functional and security questions; `/security-review` runs at review.
+- **Release is a step, not an assumption.** `/pr`, CI green, the human merges, a `CHANGELOG.md` line, then the spec is `released`.
+- **Learn after.** Closing a spec ends in a blameless postmortem whose lessons become concrete changes; open actions stay on the board until handled.
+- **Light guardrails.** Two Node hooks (a board at session start, a lint on every spec edit) and a CI on Linux and Windows that fails a done spec whose ACs have no test citing them. No Bash or Python needed.
 
 ## Requirements
 
-Claude Code, Git and Node.js 18+.
+Claude Code, Git and Node.js 20+.
 
 ## Start a project
 
 1. **Use this template** on GitHub (or copy the files), then open Claude Code in the new repo.
 2. Accept the `mattpocock-skills`, `frontend-design` and `ponytail` plugins when prompted (all enabled in `.claude/settings.json`).
-3. Describe the product. Choose the stack with an ADR and fill in the `## Project` section of `CLAUDE.md`.
-4. First feature: `/grill-with-docs` → `/to-spec` → `/review-spec` → approve → `/to-tickets` → `/implement-spec` → `/postmortem`.
+3. Describe the product and fill in `docs/product.md`. Choose the stack with an ADR, fill in the `## Project` section of `CLAUDE.md` and add the product checks to `.github/workflows/ci.yml`.
+4. First feature: `/grill-with-docs` → `/to-spec` → `/review-spec` → approve → `/to-tickets` → `/implement-spec` → `/postmortem` → `/pr` and release.
 5. Existing codebase? Run `/graphify` (if you have it) so `explorer` and `architect` query the graph instead of walking files.
 
 The full lifecycle, statuses and exceptions (bugs, refactors, trivial changes) are in [docs/workflow.md](docs/workflow.md).
@@ -28,11 +30,15 @@ The full lifecycle, statuses and exceptions (bugs, refactors, trivial changes) a
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Flow, rules and the agent-skills configuration |
-| `CODING_STANDARDS.md` | Judgment rules applied at review |
-| `docs/workflow.md` | Lifecycle, statuses, who changes them |
+| `CODING_STANDARDS.md` | Judgment rules applied at review, including security |
+| `CHANGELOG.md` | User-visible changes per release |
+| `.github/workflows/ci.yml` | Tooling tests, spec lint and AC traceability on Linux and Windows |
+| `docs/product.md` | Vision, success measures, backlog |
+| `docs/workflow.md` | Lifecycle, statuses, who changes them, intake, release |
 | `docs/design/` | Project design system and the references design findings cite |
 | `docs/agents/` | Configuration read by the mattpocock skills (tracker, labels, domain docs) |
 | `specs/<slug>/` | `spec.md` and `issues/NN-*.md` per feature |
+| `specs/inbox/` | Untriaged requests and bug reports |
 | `specs/postmortems/` | Postmortems |
 | `specs/_templates/` | Spec, design, ticket and postmortem templates |
 | `.claude/agents/` | Reviewers `product`, `architect`, `design`; builders `explorer`, `implementer`, `merger` |

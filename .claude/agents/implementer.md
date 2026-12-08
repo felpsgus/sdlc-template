@@ -16,7 +16,7 @@ The ticket path, the spec path, the integration branch name, and the explorer no
 1. Confirm your worktree is based on the integration branch. If not, reset onto it.
 2. Read the ticket, the ACs it lists in the spec, `GLOSSARY.md`, relevant ADRs and the explorer notes.
 3. **UI ticket** (it touches screens or components): also read `specs/<slug>/design.md` and `docs/design/system.md`, and call the Skill tool with `frontend-design`. The design system wins over the skill's own taste: use its tokens and existing components, never invent new colors, fonts or one-off components. Cover every state in `design.md` that your ticket touches.
-4. Call the Skill tool with `tdd` and follow it at the seams the spec's Testing Decisions name. Every test cites the AC it proves (`AC-2` in its name or a comment).
+4. Call the Skill tool with `tdd` and follow it at the seams the spec's Testing Decisions name. Every test cites the AC it proves as `<slug>/AC-N` in its name or a comment (e.g. `login/AC-2`); the lint fails a done spec otherwise. Follow the spec's Security and Privacy section and the Security rules in `CODING_STANDARDS.md`.
 5. Run the type checker and the single test files as you go, the full suite once at the end.
 6. Commit on your branch, then merge the integration branch tip into it and rerun the suite.
 

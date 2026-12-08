@@ -35,6 +35,8 @@ Three lines: what was delivered or what broke, and the one lesson that matters m
 
 ## Actions
 
+<!-- Status: open, done or dropped. /board lists open rows until they are handled. -->
+
 | Action | Type (spec / standard / adr / check / retro) | Status |
 |---|---|---|
 | none | | |

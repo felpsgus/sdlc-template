@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Read-only architecture review of a draft spec before approval. Checks ADR conflicts, test seams, module boundaries, contracts and data changes, and says when a decision deserves an ADR. Use in /review-spec when the spec touches modules, contracts, persistence or integrations.
+description: Read-only architecture review of a draft spec before approval. Checks ADR conflicts, test seams, module boundaries, contracts, data changes, non-functional requirements and security, and says when a decision deserves an ADR. Use in /review-spec when the spec touches modules, contracts, persistence or integrations.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
@@ -18,6 +18,8 @@ The spec path. Read it, `docs/adr/`, `GLOSSARY.md`, `CODING_STANDARDS.md`, and t
 - Test seams: too low (testing internals), too many, or a new seam where an existing higher one would do. Call the Skill tool with `codebase-design` for the vocabulary when a seam or module shape is in question.
 - Contract and data changes: API shape, schema, migrations, backward compatibility, who else consumes it.
 - Missing decisions the implementer would have to make: where validation happens, concurrency, time zones, configuration source, error mapping.
+- Non-functional Requirements: blank, unmeasurable ("fast"), or a guarantee the design cannot keep. A requirement that must be proven needs its own AC.
+- Security and Privacy: a blank line; personal data with no retention; an action with no authorization check; untrusted input with no validation point; a secret with no home outside the repo. Light threat model: for each new entry point, who could misuse it and what stops them.
 - Work that should be a prefactor ticket first ("make the change easy, then make the easy change").
 
 ## Limits

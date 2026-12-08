@@ -3,7 +3,9 @@
 Spec first, test first, learn after. Each step is a skill; the main session orchestrates and owns every status change, subagents do the work and report.
 
 ```
-idea ──/grill-with-docs──▶ /to-spec ──▶ spec: draft (+ design.md if UI)
+request or idea ──▶ specs/inbox/ ──/triage──▶ docs/product.md backlog
+                                            │
+                         /grill-with-docs ──▶ /to-spec ──▶ spec: draft (+ design.md if UI)
                                             │
                          /review-spec ──▶ product · architect · design (parallel, read-only)
                                             │ human approves
@@ -16,9 +18,11 @@ idea ──/grill-with-docs──▶ /to-spec ──▶ spec: draft (+ design.md
                                             ▼
                          /ui-evidence (if UI) ──▶ captures per state in specs/<slug>/evidence/
                                             │
-                         /code-review + /ponytail-review ──▶ fixes ──▶ spec: done
+                         /code-review + /security-review + /ponytail-review ──▶ fixes ──▶ spec: done
                                             │
                          /postmortem (+ /retro) ──▶ postmortem: draft ──▶ final
+                                            │
+                         /pr ──▶ CI green ──▶ human merges ──▶ CHANGELOG ──▶ spec: released
 ```
 
 ## Subagents
@@ -26,7 +30,7 @@ idea ──/grill-with-docs──▶ /to-spec ──▶ spec: draft (+ design.md
 | Agent | Writes | When |
 |---|---|---|
 | `product` | nothing | `/review-spec`, every spec |
-| `architect` | nothing | `/review-spec`, when modules, contracts, data or integrations change |
+| `architect` | nothing | `/review-spec`, when modules, contracts, data, integrations, NFRs or security change |
 | `design` | nothing | `/review-spec`, only when `design.md` exists |
 | `explorer` | notes in `.scratch/` | `/implement-spec`, before the implementers |
 | `implementer` | code, in its own worktree | one per ticket |
@@ -36,7 +40,7 @@ Reviewers report; the main session and the human decide. A subagent cannot talk 
 
 ## Statuses
 
-The `status:` field in each file's frontmatter. The `PostToolUse` hook rejects any other value; `node .claude/hooks/sdlc.mjs board` shows them all.
+The `status:` field in each file's frontmatter. The `PostToolUse` hook rejects any other value; `/board` (or `node .claude/hooks/sdlc.mjs board`) shows them all.
 
 ### Spec (`specs/<slug>/spec.md`)
 
@@ -45,12 +49,13 @@ The `status:` field in each file's frontmatter. The `PostToolUse` hook rejects a
 | `draft` | Written, not yet agreed | `/to-spec` |
 | `approved` | Contract agreed, safe to break into tickets and build | **the human only**, usually at the end of `/review-spec` |
 | `in-progress` | Implementation started | main session, when `/implement-spec` starts |
-| `done` | All tickets closed, review findings fixed, tests green | main session, after review |
+| `done` | All tickets closed, review findings fixed, every AC has a test, tests green on the integration branch | main session, after review |
+| `released` | Merged into `main` and recorded in `CHANGELOG.md` | main session, after the human merges |
 | `superseded` | Replaced by another spec (link it in the Changelog) | human |
 
 Changing behaviour of an `approved` or later spec: edit the ACs, add a Changelog line, set it back to `draft`, and get approval again.
 
-### Ticket (`specs/<slug>/issues/NN-*.md`)
+### Ticket (`specs/<slug>/issues/NN-*.md` and `specs/inbox/NN-*.md`)
 
 `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` (see `docs/agents/triage-labels.md`), plus:
 
@@ -63,7 +68,11 @@ Changing behaviour of an `approved` or later spec: edit the ACs, add a Changelog
 
 ### Postmortem (`specs/postmortems/*.md`)
 
-`draft` until the human reads it, then `final`.
+`draft` until the human reads it, then `final`. Each row of its Actions table is `open`, `done` or `dropped`; `/board` lists the open ones until they are handled.
+
+## Intake
+
+New requests and bug reports land in `specs/inbox/NN-<slug>.md` (template `specs/_templates/issue.md`, `status: needs-triage`, `spec: none`). `/triage` moves them: a bug goes to `/diagnosing-bugs`, a feature goes to the backlog in `docs/product.md` and later to `/to-spec`, the rest to `needs-info` or `wontfix`.
 
 ## Running `/implement-spec`
 
@@ -73,7 +82,17 @@ The skill does not know about statuses, so around it:
 2. Exploration subagent = `explorer`. Implementer subagent = `implementer` (it runs in its own worktree). Merger subagent = `merger`. Pass each one paths (spec, ticket, explorer notes), not copies of their content.
 3. Set a ticket `in-progress` when its implementer starts, `done` when the merger reports green. Copy the implementer's spec gaps under the ticket's `## Comments`.
 4. Spec with UI: run `/ui-evidence` once its UI tickets are merged. Mismatches join the review findings.
-5. Review the integration branch with `/code-review` (bugs, standards, spec) and `/ponytail-review` (what to delete). Fix the findings in one `implementer` run, then set the spec `done` and run `/postmortem`.
+5. Review the integration branch with `/code-review` (bugs, standards, spec), `/security-review` (vulnerabilities in the diff) and `/ponytail-review` (what to delete). Fix the findings in one `implementer` run.
+6. Run `node .claude/hooks/sdlc.mjs lint`: it fails while any AC lacks a test citing `<slug>/AC-N`. Then set the spec `done` and run `/postmortem`.
+
+## Release
+
+1. `/pr` writes the pull request from the integration branch into `main`, linking the spec and its tickets.
+2. CI (`.github/workflows/ci.yml`) must be green on Linux and Windows.
+3. The human merges. Merging and deploying are never automatic consequences of `done`.
+4. Add the user-visible change to `CHANGELOG.md` under `Unreleased` (or under the new version when cutting one), then set the spec `released`.
+
+Deployment, environments and rollback depend on the stack: record them in an ADR when it is chosen.
 
 ## Design
 
@@ -87,9 +106,9 @@ The skill does not know about statuses, so around it:
 
 - **Bug:** `/diagnosing-bugs` → failing regression test → minimal fix. If it reached users, write an incident postmortem. If it shows an AC was wrong, fix the spec.
 - **Refactor with no behaviour change:** existing tests are the contract. Use `/improve-codebase-architecture` for big ones.
-- **Trivial change** (copy, config, dependency bump): just do it.
+- **Trivial change** (copy, config, dependency bump): just do it, with CI green.
 - **Too big for one spec:** `/wayfinder` first, then `/to-spec` per destination.
 
 ## Tests and ACs
 
-Every AC has at least one test whose name or comment cites its id (`AC-3`). The reviewer checks this. AC tests are requested work, so ponytail's "one runnable check" minimum does not apply to them. A behaviour the code had to decide that no AC covers is a spec gap: report it, do not quietly pick.
+Every AC has at least one test whose name or comment cites `<slug>/AC-N` (e.g. `// login/AC-3`). `sdlc.mjs lint` (run by CI) fails a `done` or `released` spec with an uncited AC, and `/board` shows the gaps while the spec is `in-progress`. It proves a test mentions the AC, not that the test is good: that is the reviewer's job. AC tests are requested work, so ponytail's "one runnable check" minimum does not apply to them. A behaviour the code had to decide that no AC covers is a spec gap: report it, do not quietly pick.
