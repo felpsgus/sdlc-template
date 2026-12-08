@@ -1,0 +1,7 @@
+# Keeps CI actions current. /setup-stack adds the product's ecosystems (npm, nuget, pip...) here.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

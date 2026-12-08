@@ -77,6 +77,12 @@ test('board gives the next step per status', () => {
   assert.deepEqual(lintAll(root), []);
 });
 
+test('board nudges /setup-stack only while the Stack line is empty', () => {
+  assert.match(board(project({ 'CLAUDE.md': '## Project\n\n- Stack:\n- Test: x\n' })), /Stack not chosen/);
+  assert.doesNotMatch(board(project({ 'CLAUDE.md': '- Stack: .NET 10 + Angular 21\n' })), /Stack not chosen/);
+  assert.doesNotMatch(board(project({})), /Stack not chosen/);
+});
+
 test('done spec with an untested AC fails lint and blocks release on the board', () => {
   const root = project({
     'specs/login/spec.md': spec('done', '- **AC-1.** a\n- **AC-2.** b'),

@@ -70,6 +70,12 @@ Changing behaviour of an `approved` or later spec: edit the ACs, add a Changelog
 
 `draft` until the human reads it, then `final`. Each row of its Actions table is `open`, `done` or `dropped`; `/board` lists the open ones until they are handled.
 
+## Bootstrap (once per project)
+
+1. Vision, audience and first backlog in `docs/product.md` (`/grill-with-docs`).
+2. `/setup-stack`: decisions as ADRs (stack, tests, accessibility checks, quality tools, data, deploy, secrets, observability, dependencies), then the wiring: `## Project` in `CLAUDE.md`, CI product checks, formatter hook, Dependabot, `.gitignore`.
+3. Walking skeleton: `specs/skeleton/spec.md` through the normal flow. Every later feature builds on a path that already runs end to end with CI green.
+
 ## Intake
 
 New requests and bug reports land in `specs/inbox/NN-<slug>.md` (template `specs/_templates/issue.md`, `status: needs-triage`, `spec: none`). `/triage` moves them: a bug goes to `/diagnosing-bugs`, a feature goes to the backlog in `docs/product.md` and later to `/to-spec`, the rest to `needs-info` or `wontfix`.

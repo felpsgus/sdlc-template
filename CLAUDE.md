@@ -6,6 +6,7 @@ Spec-driven and test-driven. Specs, tickets and postmortems live in `specs/`; th
 
 | Step | Command | Result |
 |---|---|---|
+| Bootstrap (once) | vision in `docs/product.md`, then `/setup-stack` | stack ADRs, `## Project` below, CI, formatter hook, walking-skeleton spec |
 | Take in requests and bugs | `/triage` | `specs/inbox/` → backlog in `docs/product.md` |
 | Sharpen the idea | `/grill-with-docs` | `GLOSSARY.md`, `docs/adr/` |
 | Write the contract | `/to-spec` | `specs/<slug>/spec.md`, `draft` |
@@ -48,7 +49,7 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the root. See `docs/agents/doma
 
 ## Project
 
-<!-- Fill in when the stack is chosen (record the choice with an ADR). -->
+<!-- Filled by /setup-stack. While "Stack:" is empty, the board says "stack not chosen". -->
 
 - Product vision and backlog: `docs/product.md`
 - Stack:

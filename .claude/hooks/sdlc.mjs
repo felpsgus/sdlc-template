@@ -105,6 +105,8 @@ export function board(root) {
   const src = slugs.length ? sourceText(root) : '';
 
   const out = ['## SDLC board'];
+  const claude = join(root, 'CLAUDE.md');
+  if (existsSync(claude) && /^- Stack:[ \t]*$/m.test(read(claude))) out.push('Stack not chosen -> run /setup-stack');
   if (!slugs.length) out.push('No specs yet. Start with /grill-with-docs, then /to-spec. Product vision and backlog: docs/product.md.');
 
   for (const slug of slugs) {

@@ -19,7 +19,7 @@ Claude Code, Git and Node.js 20+.
 
 1. **Use this template** on GitHub (or copy the files), then open Claude Code in the new repo.
 2. Accept the `mattpocock-skills`, `frontend-design` and `ponytail` plugins when prompted (all enabled in `.claude/settings.json`).
-3. Describe the product and fill in `docs/product.md`. Choose the stack with an ADR, fill in the `## Project` section of `CLAUDE.md` and add the product checks to `.github/workflows/ci.yml`.
+3. Describe the product and fill in `docs/product.md`. Then `/setup-stack`: it records the stack decisions as ADRs, fills the `## Project` section of `CLAUDE.md`, the CI, the formatter hook and Dependabot, and opens a walking-skeleton spec.
 4. First feature: `/grill-with-docs` → `/to-spec` → `/review-spec` → approve → `/to-tickets` → `/implement-spec` → `/postmortem` → `/pr` and release.
 5. Existing codebase? Run `/graphify` (if you have it) so `explorer` and `architect` query the graph instead of walking files.
 
@@ -33,6 +33,7 @@ The full lifecycle, statuses and exceptions (bugs, refactors, trivial changes) a
 | `CODING_STANDARDS.md` | Judgment rules applied at review, including security |
 | `CHANGELOG.md` | User-visible changes per release |
 | `.github/workflows/ci.yml` | Tooling tests, spec lint and AC traceability on Linux and Windows |
+| `.github/dependabot.yml` | Weekly updates for CI actions (product ecosystems added by `/setup-stack`) |
 | `docs/product.md` | Vision, success measures, backlog |
 | `docs/workflow.md` | Lifecycle, statuses, who changes them, intake, release |
 | `docs/design/` | Project design system and the references design findings cite |
@@ -42,7 +43,7 @@ The full lifecycle, statuses and exceptions (bugs, refactors, trivial changes) a
 | `specs/postmortems/` | Postmortems |
 | `specs/_templates/` | Spec, design, ticket and postmortem templates |
 | `.claude/agents/` | Reviewers `product`, `architect`, `design`; builders `explorer`, `implementer`, `merger` |
-| `.claude/skills/` | `/board`, `/review-spec`, `/ui-evidence`, `/postmortem` |
+| `.claude/skills/` | `/setup-stack`, `/board`, `/review-spec`, `/ui-evidence`, `/postmortem` |
 | `.claude/hooks/sdlc.mjs` | Board and lint, also usable by hand: `node .claude/hooks/sdlc.mjs board` |
 
 ## Credits

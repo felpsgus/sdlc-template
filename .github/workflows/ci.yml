@@ -23,8 +23,8 @@ jobs:
       - name: Specs (statuses, ACs, AC test traceability for done/released specs)
         run: node .claude/hooks/sdlc.mjs lint
 
-      # Product checks: replace with the commands from the "## Project" section of CLAUDE.md
-      # once the stack is chosen (install, build, type check, lint, tests). Keep deploys out of CI checks.
+      # Product checks: /setup-stack replaces this step with install, build, type check, lint and tests
+      # (the commands in the "## Project" section of CLAUDE.md). Keep deploys out of CI checks.
       - name: Product checks
         shell: bash
         run: echo "No product checks yet. Add them when the stack is chosen."
